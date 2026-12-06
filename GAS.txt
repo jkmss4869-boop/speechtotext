@@ -44,19 +44,34 @@ function doGet(e) {
     var scoreSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Scores");
     if (scoreSheet && scoreSheet.getLastRow() > 1) {
       var scoreRows = scoreSheet.getDataRange().getValues();
+      var headers = scoreRows[0].map(function(value) { return String(value || "").trim().toLowerCase(); });
+      var durationColumn = -1;
+      var modeColumn = -1;
+      for (var h = 0; h < headers.length; h++) {
+        if (durationColumn === -1 && /(time|thời lượng|thoi luong|duration)/i.test(headers[h])) durationColumn = h;
+        if (modeColumn === -1 && /(mode|chế độ|che do)/i.test(headers[h])) modeColumn = h;
+      }
       for (var i = 1; i < scoreRows.length; i++) {
         var row = scoreRows[i];
-        var rowMode = String(row[7] || "guided");
+        var legacyMode = String(row[7] || "").trim().toLowerCase();
+        var mappedMode = modeColumn >= 0 ? String(row[modeColumn] || "").trim().toLowerCase() : "";
+        var rowMode = mappedMode || (legacyMode === "guided" || legacyMode === "free" ? legacyMode : "guided");
         if (rowMode !== "guided" || normalizeLessonId(row[2]) !== normalizeLessonId(lessonId)) continue;
         var points = Number(row[4]);
         var total = Number(row[5]);
         if (!row[1] || !isFinite(points) || !isFinite(total)) continue;
+        var duration = durationColumn >= 0 ? Number(row[durationColumn]) : NaN;
+        // Older sheets stored duration in G and mode in H. Keep those rows
+        // readable after the new layout moves duration to H and mode to I.
+        if (!isFinite(duration) || (durationColumn >= 0 && durationColumn !== 6 && legacyMode === "guided")) {
+          duration = legacyMode === "guided" && durationColumn !== 6 ? Number(row[6]) : duration;
+        }
         var candidate = {
           name: String(row[1]),
           sheetName: String(row[2] || ""),
           score: points,
           total: total,
-          duration: Number(row[6]) || 0,
+          duration: isFinite(duration) && duration > 0 ? duration : 0,
           mode: "guided"
         };
         var playerKey = candidate.name.trim().toLowerCase();
@@ -338,9 +353,15 @@ function saveGuidedScoreWithXp(data, ss, submittedName) {
       flawless: flawless, levelUp: nextLevel > previousLevel, progress: progress };
     var submittedDuration = Math.max(0, Math.floor(Number(data.duration) || 0));
     var scoreSheet = ss.getSheetByName("Scores") || ss.insertSheet("Scores");
-    if (scoreSheet.getLastRow() === 0) scoreSheet.appendRow(["Timestamp", "Tên học sinh", "Bài học", "Game Type", "Điểm đạt", "Tổng điểm", "Thời lượng (giây)", "Chế độ"]);
+    if (scoreSheet.getLastRow() === 0) {
+      scoreSheet.appendRow(["Timestamp", "Tên học sinh", "Bài học", "Game Type", "Điểm đạt", "Tổng điểm", "", "Time (s)", "Chế độ"]);
+    } else {
+      scoreSheet.getRange(1, 7).setValue("");
+      scoreSheet.getRange(1, 8).setValue("Time (s)");
+      scoreSheet.getRange(1, 9).setValue("Chế độ");
+    }
     scoreSheet.appendRow([new Date(), safeFeedbackCell(studentId), safeFeedbackCell(String(data.sheetName || "").slice(0, 100)),
-      safeFeedbackCell(String(data.gameType || "Speech Reflex").slice(0, 80)), scoreValue, totalValue, submittedDuration, "guided"]);
+      safeFeedbackCell(String(data.gameType || "Speech Reflex").slice(0, 80)), scoreValue, totalValue, "", submittedDuration, "guided"]);
     ledger.appendRow([new Date(), requestId, studentId, safeFeedbackCell(String(data.sheetName || "").slice(0, 100)), scoreValue,
       totalValue, scorePercent, baseXp, breakthroughXp, flawlessXp, award, firstTryToday, updatedTodayBest, today, JSON.stringify(reward), vocabularyCount, vocabularyCredited, vocabularyReviewed, lessonFingerprint]);
     var progressValues = [studentId, nextTotalXp, nextLevel, updatedTodayBest, yesterdayBest, today, today,
@@ -469,6 +490,6 @@ function normalizeLessonId(value) {
 }
 
 function getLeaderboardCacheKey(lessonId) {
-  var encodedLessonId = Utilities.base64EncodeWebSafe(String(lessonId || "").slice(0, 100));
+  var encodedLessonId = Utilities.base64EncodeWebSafe(normalizeLessonId(String(lessonId || "").slice(0, 100)));
   return "leaderboard:" + encodedLessonId;
 }

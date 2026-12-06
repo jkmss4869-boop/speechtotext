@@ -3154,7 +3154,7 @@
             document.getElementById('final-score').innerText = `${score} / ${maxScore}`;
             document.getElementById('result-rating').innerText = `Xếp loại: ${rating} · ${scorePercent}%`;
             document.getElementById('xp-result-card').classList.remove('visible');
-            document.getElementById('result-rank-button').hidden = gameMode !== 'free';
+            document.getElementById('result-rank-button').hidden = false;
 
             // Render bảng chi tiết
             const tbody = document.getElementById('detail-table-body');
