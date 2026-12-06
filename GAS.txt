@@ -109,39 +109,68 @@ function doGet(e) {
   // 1. API Lấy từ vựng: ?action=getVocab&sheetName=Unit1
   if (action === "getVocab") {
     // Không cho endpoint từ vựng công khai đọc các sheet lưu kết quả/góp ý.
-    var restrictedSheets = ["scores", "details", "feedback"];
+    var restrictedSheets = ["scores", "details", "feedback", "config"];
     if (restrictedSheets.indexOf(String(sheetName).trim().toLowerCase()) !== -1) {
       return ContentService.createTextOutput(JSON.stringify([]))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(sheetName);
-    
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify([]))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    
-    var data = sheet.getDataRange().getValues();
-    var headers = data[0]; // Giả sử dòng 1 là header: word, ipa, level, type, meaning, context
     var vocabList = [];
-    
-    for (var i = 1; i < data.length; i++) {
-      if (data[i][0] !== "") { // Nếu cột word không rỗng
-        vocabList.push({
-          word: String(data[i][0]),
-          ipa: String(data[i][1] || ""),
-          level: String(data[i][2] || ""),
-          type: String(data[i][3] || ""),
-          meaning: String(data[i][4] || ""),
-          context: String(data[i][5] || "")
-        });
+    var seenVocabRows = {};
+    var sourceSheet = null;
+
+    // Tìm tab cùng tên bài trong các workbook khai báo ở Config, như game mẫu.
+    // Bỏ qua gid vì nó có thể trỏ tới một tab khác trong cùng workbook.
+    var configSheet = ss.getSheetByName("Config");
+    if (configSheet && configSheet.getLastRow() > 1) {
+      var configRange = configSheet.getRange(2, 1, configSheet.getLastRow() - 1, 2);
+      var configRows = configRange.getDisplayValues();
+      var configRichLinks = configRange.getRichTextValues();
+      for (var c = 0; c < configRows.length; c++) {
+        var configUrl = String(configRows[c][1] || "").trim();
+        var richLink = configRichLinks[c][1];
+        if (richLink && richLink.getLinkUrl()) configUrl = richLink.getLinkUrl();
+        var spreadsheetMatch = configUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        var spreadsheetId = spreadsheetMatch ? spreadsheetMatch[1] : "";
+        if (!spreadsheetId && /^[a-zA-Z0-9_-]{20,}$/.test(configUrl)) spreadsheetId = configUrl;
+        if (!spreadsheetId) continue;
+        try {
+          var linkedSpreadsheet = SpreadsheetApp.openById(spreadsheetId);
+          sourceSheet = linkedSpreadsheet.getSheetByName(sheetName);
+          if (sourceSheet) break;
+        } catch (sourceError) {
+          console.warn("Không đọc được link nguồn trong Config dòng " + (c + 2) + ": " + sourceError);
+        }
       }
     }
+
+    // Dùng tab khớp đầu tiên; nếu Config không có bài này thì dùng sheet chính.
+    if (!sourceSheet) sourceSheet = ss.getSheetByName(sheetName);
+    appendVocabFromSheet(sourceSheet, vocabList, seenVocabRows);
     
     return ContentService.createTextOutput(JSON.stringify(vocabList))
       .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function appendVocabFromSheet(sheet, vocabList, seen) {
+  if (!sheet || sheet.getLastRow() < 2) return;
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] === "" || data[i][0] === null) continue;
+    var item = {
+      word: String(data[i][0]),
+      ipa: String(data[i][1] || ""),
+      level: String(data[i][2] || ""),
+      type: String(data[i][3] || ""),
+      meaning: String(data[i][4] || ""),
+      context: String(data[i][6] || "")
+    };
+    var key = JSON.stringify(item);
+    if (seen[key]) continue;
+    seen[key] = true;
+    vocabList.push(item);
   }
 }
 

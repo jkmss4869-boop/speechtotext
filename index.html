@@ -339,6 +339,45 @@
             min-height: 48px;
         }
 
+        .transformer-consent-notice {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(31, 41, 55, 0.62);
+        }
+
+        .transformer-consent-notice[hidden] {
+            display: none;
+        }
+
+        .transformer-consent-dialog {
+            width: min(460px, 100%);
+            padding: 24px;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgba(31, 41, 55, 0.3);
+        }
+
+        .transformer-consent-dialog h2 {
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+            font-size: 1.3rem;
+        }
+
+        .transformer-consent-dialog p {
+            margin-bottom: 12px;
+            color: #4b5563;
+            line-height: 1.55;
+        }
+
+        .transformer-consent-dialog .btn {
+            min-height: 48px;
+        }
+
         /* --- SCREENS --- */
         .screen {
             display: none;
@@ -571,6 +610,24 @@
             font-weight: 600;
             color: #6b7280;
             min-height: 20px;
+        }
+
+        .speech-mode-picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto 10px;
+            color: #6b7280;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .speech-mode-picker select {
+            width: auto;
+            max-width: 100%;
+            padding: 6px 10px;
+            font-size: 0.88rem;
         }
 
         /* --- INPUT FALLBACK --- */
@@ -1294,6 +1351,18 @@
         </div>
     </div>
 
+    <div id="transformer-consent-notice" class="transformer-consent-notice" role="alertdialog"
+        aria-modal="true" aria-labelledby="transformer-consent-title"
+        aria-describedby="transformer-consent-description" hidden>
+        <div class="transformer-consent-dialog">
+            <h2 id="transformer-consent-title">Tải mô hình nhận diện giọng nói?</h2>
+            <p id="transformer-consent-description">Chế độ Transformer cần Internet để tải mô hình đa ngôn ngữ (khoảng 40 MB dữ liệu mô hình, chưa gồm thư viện chạy). Trình duyệt thường lưu các tệp để dùng lại; nếu bộ nhớ đệm bị xóa, có thể cần tải lại.</p>
+            <p>Không cần cài ứng dụng. Giọng nói được xử lý ngay trên thiết bị, không gửi tới máy chủ để nhận diện. Bản ghi vẫn được lưu theo quy tắc hiện có của game.</p>
+            <button id="transformer-consent-accept" class="btn btn-primary" type="button">Tiếp tục tải mô hình</button>
+            <button id="transformer-consent-cancel" class="btn btn-secondary" type="button">Để sau</button>
+        </div>
+    </div>
+
 
     <div class="game-container">
         <div id="game-config-bar" class="game-config-bar" style="
@@ -1547,6 +1616,13 @@
             </div>
 
             <div class="mic-container">
+                <div class="speech-mode-picker">
+                    <label for="speech-mode-select">Nhận diện:</label>
+                    <select id="speech-mode-select" class="form-control" aria-label="Chọn chế độ nhận diện giọng nói">
+                        <option value="webspeech">Web Speech · nhẹ</option>
+                        <option value="transformer">Transformer · trên thiết bị</option>
+                    </select>
+                </div>
                 <button id="mic-btn" class="btn-mic" onclick="toggleSpeechRecognition()" title="Nhấn để nói">
                     🎙️
                 </button>
@@ -1611,7 +1687,7 @@
         <footer class="site-footer">
             <details class="privacy-note">
                 <summary>🛡️ Lưu ý về quyền riêng tư</summary>
-                <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Bản ghi âm trên máy tính cũng chỉ giữ tạm trong phiên để bạn nghe lại. Trên điện thoại, game ưu tiên nhận diện giọng nói nên không tạo bản nghe lại để tránh xung đột quyền truy cập micro. Tùy trình duyệt, âm thanh dùng để nhận diện có thể được gửi tới dịch vụ trực tuyến. Chế độ học với giáo viên tiếp tục lưu kết quả, chi tiết và bản ghi âm cho học viên nội bộ có mã xác thực đã đăng ký.</p>
+                <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Với Web Speech, tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Với Transformer, game tải thư viện và khoảng 40 MB dữ liệu mô hình đa ngôn ngữ vào bộ nhớ đệm của trình duyệt; cần Internet khi tải, và có thể phải tải lại nếu cache bị xóa. Âm thanh của chế độ Transformer được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi được giữ tạm để nghe lại trong phiên tự học; ở chế độ học với giáo viên, bản ghi của học viên nội bộ có mã xác thực được lưu cùng kết quả theo quy trình hiện có.</p>
             </details>
             <p>© 2026 Speech Reflex Game. Developed by Vy. All rights reserved.</p>
         </footer>
@@ -1657,6 +1733,7 @@
             <ul>
                 <li>Nhận diện giọng nói có thể sai tùy cách phát âm, thiết bị và môi trường; kết quả chỉ để luyện tập.</li>
                 <li>Tính năng nhận diện giọng nói dùng SpeechRecognition thuộc Web Speech API của trình duyệt. Tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Bạn có thể gõ đáp án thay cho mic.</li>
+                <li>Chế độ Transformer tải khoảng 40 MB dữ liệu mô hình (chưa gồm thư viện chạy) vào bộ nhớ đệm của trình duyệt. Trình duyệt thường giữ lại để dùng lần sau, nhưng có thể cần tải lại nếu cache bị xóa. Âm thanh được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện; bản ghi vẫn được lưu theo quy tắc hiện có của game.</li>
                 <li>Góp ý được lưu vào Google Sheets. Không gửi tên, email hoặc thông tin riêng tư trong nội dung góp ý.</li>
             </ul>
         </section>
@@ -1772,6 +1849,9 @@
         let currentAudioBlob = null;
         let currentAudioUrl = null;
         let lastAudioRecording = null; // Bản ghi hiện tại; Public Mode giữ URL tạm trong phiên, học viên nội bộ có thêm Base64 để đồng bộ.
+        let transformerTranscriberPromise = null;
+        let transformerConsentPromise = null;
+        let isProcessingLocalSpeech = false;
 
         // ==========================================
         // 2. KHỞI TẠO WEB SPEECH API & MEDIA RECORDER
@@ -1780,9 +1860,7 @@
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
             if (!SpeechRecognition) {
-                alert("Trình duyệt của bạn không hỗ trợ tính năng nhận diện giọng nói. Vui lòng sử dụng Google Chrome hoặc gõ phím trực tiếp nhé!");
-                document.getElementById('mic-btn').style.display = 'none';
-                document.getElementById('mic-status').innerText = "Vui lòng gõ đáp án vào ô bên dưới";
+                recognition = null;
                 return;
             }
 
@@ -1793,6 +1871,8 @@
 
             recognition.onstart = function () {
                 isListening = true;
+                const speechModePicker = document.getElementById('speech-mode-select');
+                if (speechModePicker) speechModePicker.disabled = true;
                 const micBtn = document.getElementById('mic-btn');
                 const micStatus = document.getElementById('mic-status');
                 micBtn.classList.add('listening');
@@ -1815,11 +1895,23 @@
                 } else if (errCode === 'not-allowed') {
                     micStatus.innerText = "Chưa cấp quyền sử dụng Micro hoặc quyền bị từ chối. Vui lòng kiểm tra cài đặt Micro trên Safari/Chrome. [Lỗi: not-allowed]";
                 } else if (errCode === 'network') {
-                    micStatus.innerText = "Lỗi kết nối mạng dịch vụ nhận diện giọng nói (Web Speech cần Internet). [Lỗi: network]";
+                    const speechModePicker = document.getElementById('speech-mode-select');
+                    if (speechModePicker) {
+                        speechModePicker.value = 'transformer';
+                        try { localStorage.setItem('speechRecognitionMode', 'transformer'); } catch (error) { }
+                    }
+                    micStatus.innerText = "Web Speech mất kết nối. Đã chuyển sang Transformer; nhấn mic để ghi lại rồi nhận diện.";
                 } else if (errCode === 'audio-capture') {
                     micStatus.innerText = "Không tìm thấy hoặc không khởi động được Micro trên thiết bị. [Lỗi: audio-capture]";
+                } else if (errCode === 'aborted' || errCode === 'service-not-allowed') {
+                    const speechModePicker = document.getElementById('speech-mode-select');
+                    if (speechModePicker) {
+                        speechModePicker.value = 'transformer';
+                        try { localStorage.setItem('speechRecognitionMode', 'transformer'); } catch (error) { }
+                    }
+                    micStatus.innerText = "Web Speech không hoạt động. Đã chuyển sang Transformer; nhấn mic để ghi lại rồi nhận diện.";
                 } else {
-                    micStatus.innerText = `Lỗi nhận diện: [${errCode}${errDetail}]. Vui lòng chụp lại màn hình hoặc dùng bàn phím.`;
+                    micStatus.innerText = `Lỗi nhận diện: [${errCode}${errDetail}]. Thử Transformer hoặc gõ đáp án.`;
                 }
                 stopMediaRecorder();
                 resetMicUI();
@@ -1848,11 +1940,17 @@
         async function startMediaRecorder() {
             try {
                 if (!shouldRecordAudioLocally()) return;
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+                    throw new Error("Trình duyệt không hỗ trợ thu âm.");
+                }
                 audioChunks = [];
                 if (!mediaStream || !mediaStream.active) {
                     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 }
-                const options = MediaRecorder.isTypeSupported('audio/webm') ? { mimeType: 'audio/webm' } : {};
+                const supportedMimeType = typeof MediaRecorder.isTypeSupported === 'function'
+                    ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(type => MediaRecorder.isTypeSupported(type))
+                    : '';
+                const options = supportedMimeType ? { mimeType: supportedMimeType } : {};
                 mediaRecorder = new MediaRecorder(mediaStream, options);
 
                 mediaRecorder.ondataavailable = function (e) {
@@ -1863,7 +1961,7 @@
 
                 mediaRecorder.onstop = function () {
                     if (audioChunks.length > 0) {
-                        const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                        const mimeType = mediaRecorder.mimeType || audioChunks[0].type || 'audio/webm';
                         currentAudioBlob = new Blob(audioChunks, { type: mimeType });
                         currentAudioUrl = URL.createObjectURL(currentAudioBlob);
                         const playbackRecording = {
@@ -1911,6 +2009,7 @@
                 mediaRecorder.start();
             } catch (err) {
                 console.warn("Không thể bật MediaRecorder:", err);
+                throw err;
             }
         }
 
@@ -1933,9 +2032,227 @@
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
+        function initializeSpeechModePicker() {
+            const picker = document.getElementById('speech-mode-select');
+            if (!picker) return;
+
+            const supportsWebSpeech = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+            const webSpeechOption = picker.querySelector('option[value="webspeech"]');
+            if (webSpeechOption) webSpeechOption.disabled = !supportsWebSpeech;
+
+            let savedMode = 'webspeech';
+            try {
+                savedMode = localStorage.getItem('speechRecognitionMode') || savedMode;
+            } catch (error) {
+                console.warn('Không đọc được chế độ nhận diện đã lưu:', error);
+            }
+            picker.value = savedMode;
+            if (picker.value !== savedMode || (!supportsWebSpeech && savedMode === 'webspeech')) {
+                picker.value = 'transformer';
+            }
+
+            if (!picker.dataset.bound) {
+                picker.addEventListener('change', function () {
+                    try {
+                        localStorage.setItem('speechRecognitionMode', picker.value);
+                    } catch (error) {
+                        console.warn('Không lưu được chế độ nhận diện:', error);
+                    }
+                    const status = document.getElementById('mic-status');
+                    status.innerText = picker.value === 'transformer'
+                        ? 'Transformer sẽ ghi âm trước, rồi nhận diện sau khi bạn dừng.'
+                        : 'Web Speech · nhẹ, dùng nhận diện của trình duyệt.';
+                    status.style.color = '#6b7280';
+                });
+                picker.dataset.bound = 'true';
+            }
+        }
+
+        function getSelectedSpeechMode() {
+            return document.getElementById('speech-mode-select')?.value || 'webspeech';
+        }
+
+        async function loadTransformerTranscriber() {
+            if (!transformerTranscriberPromise) {
+                transformerTranscriberPromise = (async () => {
+                    const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
+                    return pipeline('automatic-speech-recognition', 'onnx-community/whisper-tiny', {
+                        dtype: 'q8',
+                        progress_callback: (progress) => {
+                            const status = document.getElementById('mic-status');
+                            if (progress && progress.status === 'progress' && Number.isFinite(progress.progress)) {
+                                status.innerText = `Đang tải mô hình lần đầu… ${Math.round(progress.progress)}%`;
+                            } else if (progress && progress.status === 'done') {
+                                status.innerText = 'Đã tải xong mô hình, đang chuẩn bị nhận diện…';
+                            }
+                        }
+                    });
+                })().catch((error) => {
+                    transformerTranscriberPromise = null;
+                    throw error;
+                });
+            }
+            return transformerTranscriberPromise;
+        }
+
+        function requestTransformerDownloadConsent() {
+            try {
+                if (localStorage.getItem('transformerModelDownloadApproved') === 'true') {
+                    return Promise.resolve(true);
+                }
+            } catch (error) {
+                console.warn('Không đọc được xác nhận tải mô hình:', error);
+            }
+            if (transformerConsentPromise) return transformerConsentPromise;
+
+            const notice = document.getElementById('transformer-consent-notice');
+            const acceptButton = document.getElementById('transformer-consent-accept');
+            const cancelButton = document.getElementById('transformer-consent-cancel');
+            if (!notice || !acceptButton || !cancelButton) {
+                return Promise.resolve(window.confirm('Chế độ Transformer cần tải khoảng 40 MB dữ liệu mô hình và thêm thư viện chạy. Tiếp tục tải?'));
+            }
+
+            transformerConsentPromise = new Promise((resolve) => {
+                const finish = (accepted) => {
+                    notice.hidden = true;
+                    acceptButton.removeEventListener('click', accept);
+                    cancelButton.removeEventListener('click', cancel);
+                    notice.removeEventListener('keydown', onKeyDown);
+                    if (accepted) {
+                        try {
+                            localStorage.setItem('transformerModelDownloadApproved', 'true');
+                        } catch (error) {
+                            console.warn('Không lưu được xác nhận tải mô hình:', error);
+                        }
+                    }
+                    transformerConsentPromise = null;
+                    resolve(accepted);
+                };
+                const accept = () => finish(true);
+                const cancel = () => finish(false);
+                const onKeyDown = (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        cancel();
+                    }
+                };
+
+                acceptButton.addEventListener('click', accept);
+                cancelButton.addEventListener('click', cancel);
+                notice.addEventListener('keydown', onKeyDown);
+                notice.hidden = false;
+                acceptButton.focus();
+            });
+            return transformerConsentPromise;
+        }
+
+        async function transcribeLocalRecording(recording) {
+            const status = document.getElementById('mic-status');
+            try {
+                const approved = await requestTransformerDownloadConsent();
+                if (!approved) {
+                    status.innerText = 'Chưa tải mô hình. Bản ghi vẫn nghe lại được; bạn có thể gõ đáp án hoặc ghi âm lại khi sẵn sàng tải.';
+                    return;
+                }
+                status.style.color = '#6b7280';
+                status.innerText = 'Đang tải mô hình nhận diện lần đầu…';
+                const transcriber = await loadTransformerTranscriber();
+                status.innerText = 'Đang nhận diện bản ghi trên thiết bị…';
+                const language = { en: 'english', ja: 'japanese', zh: 'chinese' }[currentLang] || 'english';
+                const result = await transcriber(recording.blobUrl, { language, task: 'transcribe' });
+                const transcript = (result && result.text ? result.text : '').trim();
+                if (!transcript) {
+                    status.innerText = 'Chưa nghe rõ lời nói. Bạn thử ghi âm lại hoặc gõ đáp án nhé.';
+                    return;
+                }
+
+                document.getElementById('manual-input').value = transcript;
+                status.innerText = `Đã nghe thấy: "${transcript}"`;
+                await checkAnswer(transcript, 'speech');
+            } catch (error) {
+                console.error('Lỗi nhận diện bằng Transformer:', error);
+                status.style.color = 'var(--error)';
+                status.innerText = 'Không nhận diện được bản ghi. Kiểm tra mạng khi tải mô hình lần đầu, rồi thử lại hoặc gõ đáp án.';
+            } finally {
+                isProcessingLocalSpeech = false;
+                resetMicUI();
+            }
+        }
+
+        async function toggleLocalTransformer() {
+            const micStatus = document.getElementById('mic-status');
+            const micBtn = document.getElementById('mic-btn');
+
+            if (isProcessingLocalSpeech) return;
+            if (isListening) {
+                micBtn.disabled = true;
+                micStatus.style.color = '#6b7280';
+                micStatus.innerText = 'Đang dừng ghi âm…';
+                try {
+                    const recording = await stopMediaRecorder();
+                    if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                    isListening = false;
+                    micBtn.classList.remove('listening');
+                    micBtn.innerHTML = '⏳';
+                    micStatus.innerText = 'Đang nhận diện bản ghi trên thiết bị…';
+                    if (!recording || !recording.blobUrl) {
+                        throw new Error('Không có dữ liệu âm thanh để nhận diện.');
+                    }
+                    isProcessingLocalSpeech = true;
+                    await transcribeLocalRecording(recording);
+                } catch (error) {
+                    console.error('Không thể hoàn tất ghi âm:', error);
+                    isListening = false;
+                    isProcessingLocalSpeech = false;
+                    micStatus.style.color = 'var(--error)';
+                    micStatus.innerText = error.message || 'Không thể ghi âm. Hãy kiểm tra quyền microphone rồi thử lại.';
+                    resetMicUI();
+                } finally {
+                    micBtn.disabled = false;
+                }
+                return;
+            }
+
+            document.getElementById('manual-input').value = '';
+            document.getElementById('feedback-area').className = 'feedback';
+            resetPlaybackUI();
+            try {
+                await startMediaRecorder();
+                if (!mediaRecorder || mediaRecorder.state !== 'recording') {
+                    throw new Error('Không thể bắt đầu ghi âm trên trình duyệt này.');
+                }
+                isListening = true;
+                micBtn.disabled = false;
+                micBtn.classList.add('listening');
+                micBtn.innerHTML = '⏹️';
+                const speechModePicker = document.getElementById('speech-mode-select');
+                if (speechModePicker) speechModePicker.disabled = true;
+                micStatus.style.color = '#6b7280';
+                micStatus.innerText = 'Đang ghi âm. Nhấn lần nữa để dừng và nhận diện.';
+            } catch (error) {
+                console.error('Không thể bật ghi âm cục bộ:', error);
+                if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                micStatus.style.color = 'var(--error)';
+                micStatus.innerText = error.message || 'Không thể bật microphone. Kiểm tra quyền truy cập rồi thử lại.';
+                resetMicUI();
+            }
+        }
+
         async function toggleSpeechRecognition() {
+            if (getSelectedSpeechMode() === 'transformer') {
+                await toggleLocalTransformer();
+                return;
+            }
+
             if (!recognition) initSpeechRecognition();
-            if (!recognition) return;
+            if (!recognition) {
+                const micStatus = document.getElementById('mic-status');
+                micStatus.style.color = 'var(--error)';
+                micStatus.innerText = 'Trình duyệt không hỗ trợ Web Speech. Hãy chọn Transformer để tiếp tục.';
+                return;
+            }
 
             if (isListening) {
                 try {
@@ -1969,7 +2286,13 @@
                         setTimeout(() => { startMediaRecorder(); }, 500);
                     }
                 } else {
-                    if (shouldRecordAudioLocally()) await startMediaRecorder();
+                    if (shouldRecordAudioLocally()) {
+                        try {
+                            await startMediaRecorder();
+                        } catch (e) {
+                            console.warn("Web Speech sẽ tiếp tục dù không bật được ghi âm:", e);
+                        }
+                    }
                     try {
                         recognition.start();
                     } catch (e) {
@@ -2029,6 +2352,8 @@
             isListening = false;
             const micBtn = document.getElementById('mic-btn');
             const micStatus = document.getElementById('mic-status');
+            const speechModePicker = document.getElementById('speech-mode-select');
+            if (speechModePicker && !isProcessingLocalSpeech) speechModePicker.disabled = false;
             micBtn.classList.remove('listening');
             micBtn.innerHTML = "🎙️";
             if (micStatus.innerText.includes("Đang lắng nghe")) {
@@ -2170,6 +2495,9 @@
         }
 
         function shouldRecordAudioLocally() {
+            // Transformer cần bản ghi hoàn chỉnh; mô hình chỉ chạy sau khi dừng mic.
+            if (getSelectedSpeechMode() === 'transformer') return true;
+
             // Mobile browsers may let MediaRecorder take the mic away from
             // Web Speech Recognition. Keep recognition as the only mic client there.
             const isMobileDevice = isIOS() || /Android/i.test(navigator.userAgent);
@@ -2543,11 +2871,12 @@
             score = 0;
             elapsedSeconds = 0;
             detailedAnswers = [];
+            initializeSpeechModePicker();
             initSpeechRecognition();
 
             // Chỉ mở luồng mic riêng khi MediaRecorder sẽ dùng nó.
-            // Trên điện thoại, để SpeechRecognition tự quản lý mic tránh xung đột.
-            if (shouldRecordAudioLocally()) {
+            // Transformer nhả mic sau khi thu xong rồi mới bắt đầu nhận diện.
+            if (shouldRecordAudioLocally() && getSelectedSpeechMode() !== 'transformer') {
                 try {
                     if (!mediaStream || !mediaStream.active) {
                         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2605,7 +2934,10 @@
             showLoading("Đang tải danh sách từ vựng từ Google Sheets...");
 
             try {
-                const response = await fetch(`${WEB_APP_URL}?action=getVocab&sheetName=${currentSheetName}`);
+                const vocabUrl = new URL(WEB_APP_URL);
+                vocabUrl.searchParams.set('action', 'getVocab');
+                vocabUrl.searchParams.set('sheetName', currentSheetName);
+                const response = await fetch(vocabUrl.toString());
                 const data = await response.json();
 
                 if (!data || data.length === 0) {
