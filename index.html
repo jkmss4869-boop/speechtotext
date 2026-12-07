@@ -1749,7 +1749,7 @@
         aria-controls="feedback-panel" aria-expanded="false" aria-haspopup="dialog">
         <span aria-hidden="true">💬</span><span>Góp ý</span>
     </button>
-    <a class="tutoring-launcher" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer">
+    <a class="tutoring-launcher" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_register_1on1')">
         👩‍🏫 Đăng ký Học 1 kèm 1
     </a>
 
@@ -1829,6 +1829,7 @@
         let timeRemaining = 0;    // Số giây còn lại
         let gameStartedAt = 0;
         let elapsedSeconds = 0;
+        let completionEventSent = false;
         let vocabList = [];
         let currentIndex = 0;
         let score = 0;
@@ -1846,6 +1847,12 @@
         let selectedBuiltInQuestionSet = null;
         let feedbackSubmitting = false;
         let progressLookupId = '';
+
+        function trackAnalyticsEvent(eventName, eventParams = {}) {
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', eventName, eventParams);
+            }
+        }
 
         // Web Speech API & MediaRecorder Variables
         let recognition = null;
@@ -1878,6 +1885,7 @@
 
             recognition.onstart = function () {
                 isListening = true;
+                trackAnalyticsEvent('start_practice', { method: 'microphone', mode: gameMode });
                 const speechModePicker = document.getElementById('speech-mode-select');
                 if (speechModePicker) speechModePicker.disabled = true;
                 const micBtn = document.getElementById('mic-btn');
@@ -2230,6 +2238,7 @@
                     throw new Error('Không thể bắt đầu ghi âm trên trình duyệt này.');
                 }
                 isListening = true;
+                trackAnalyticsEvent('start_practice', { method: 'microphone', mode: gameMode });
                 micBtn.disabled = false;
                 micBtn.classList.add('listening');
                 micBtn.innerHTML = '⏹️';
@@ -2877,6 +2886,7 @@
             currentIndex = 0;
             score = 0;
             elapsedSeconds = 0;
+            completionEventSent = false;
             detailedAnswers = [];
             initializeSpeechModePicker();
             initSpeechRecognition();
@@ -2897,6 +2907,7 @@
             switchScreen('game-screen');
             startTimer(vocabList.length * 90);
             gameStartedAt = Date.now();
+            trackAnalyticsEvent('start_practice', { method: 'game_start', mode: gameMode });
             loadQuestion();
         }
 
@@ -3483,6 +3494,15 @@
         async function endGame() {
             if (timerInterval) clearInterval(timerInterval);
             elapsedSeconds = Math.max(1, Math.floor((Date.now() - gameStartedAt) / 1000));
+            if (!completionEventSent) {
+                completionEventSent = true;
+                trackAnalyticsEvent('complete_game', {
+                    score,
+                    max_score: vocabList.length * 10,
+                    duration_seconds: elapsedSeconds,
+                    mode: gameMode
+                });
+            }
             switchScreen('result-screen');
             const maxScore = vocabList.length * 10;
             const scorePercent = maxScore ? Math.round(score / maxScore * 100) : 0;
