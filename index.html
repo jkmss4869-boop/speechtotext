@@ -492,6 +492,74 @@
             background: #e5e7eb;
         }
 
+        .result-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .result-actions .btn-secondary {
+            margin-top: 0;
+        }
+
+        .custom-game-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 9px 15px;
+            border: 1.5px solid var(--primary);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--primary-dark);
+            font: inherit;
+            font-weight: 700;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .custom-game-cta:hover {
+            transform: translateY(-1px);
+            background: #faf8ff;
+            box-shadow: 0 4px 12px rgba(109, 40, 217, 0.12);
+        }
+
+        .custom-game-cta:focus-visible {
+            outline: 3px solid #c4b5fd;
+            outline-offset: 3px;
+        }
+
+        .custom-game-prompt {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 14px 0;
+            color: #5b5568;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .custom-game-footer {
+            margin: 14px 0;
+            text-align: center;
+        }
+
+        .quick-demo-button {
+            max-width: 380px;
+            margin: 18px auto 0;
+        }
+
+        .quick-demo-note {
+            margin: 7px 0 0;
+            color: #6b7280;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+
         /* --- GAME SCREEN --- */
         .header-bar {
             display: flex;
@@ -1467,6 +1535,10 @@
                     <span>Luyện theo bài học và danh sách từ có sẵn hoặc tự tạo tối đa 20 cặp câu hỏi và câu trả lời.</span>
                 </button>
             </div>
+            <button class="btn btn-primary quick-demo-button" type="button" onclick="startQuickDemo()">
+                ⚡ Thử nhanh 1 câu
+            </button>
+            <p class="quick-demo-note">Không cần nhập tên · Không lưu điểm hay câu trả lời</p>
         </div>
 
         <div id="setup-screen" class="screen">
@@ -1682,13 +1754,23 @@
                     </table>
                 </div>
 
+                <p class="custom-game-prompt">
+                    <span>Thầy cô muốn làm bản game riêng kết nối Google Sheets để quản lý tiến độ lớp?</span>
+                    <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'result' })">
+                        <span aria-hidden="true">🛠️</span> Đặt làm game riêng
+                    </a>
+                </p>
+
                 <div id="save-status" style="margin-bottom: 15px; font-weight: 600;"></div>
 
-                <button id="result-rank-button" class="btn btn-secondary" onclick="showLeaderboard('result-screen')">🏆 Xem thứ hạng của bạn</button>
-
-                <button class="btn btn-primary" onclick="location.reload()">
-                    <span>Luyện tập lại bài này</span> 🔄
-                </button>
+                <div class="result-actions">
+                    <button id="result-rank-button" class="btn btn-secondary" onclick="showLeaderboard('result-screen')">🏆 Xem thứ hạng của bạn</button>
+                    <button class="btn btn-primary" onclick="replayCurrentLesson()">
+                        <span>Chơi lại bài này</span> 🔄
+                    </button>
+                    <button class="btn btn-secondary" onclick="selectGameMode('free')">✨ Thử chế độ tự do</button>
+                    <button class="btn btn-secondary" onclick="returnToModeSelection()">← Về trang chọn chế độ</button>
+                </div>
             </div>
         </div>
         <footer class="site-footer">
@@ -1696,6 +1778,11 @@
                 <summary>🛡️ Lưu ý về quyền riêng tư</summary>
                 <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Với Web Speech, tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Với Transformer, game tải thư viện và khoảng 40 MB dữ liệu mô hình đa ngôn ngữ vào bộ nhớ đệm của trình duyệt; cần Internet khi tải, và có thể phải tải lại nếu cache bị xóa. Âm thanh của chế độ Transformer được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi được giữ tạm để nghe lại trong phiên tự học; ở chế độ học với giáo viên, bản ghi của học viên nội bộ có mã xác thực được lưu cùng kết quả theo quy trình hiện có.</p>
             </details>
+            <div class="custom-game-footer">
+                <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'footer' })">
+                    <span aria-hidden="true">🛠️</span> Đặt làm game riêng
+                </a>
+            </div>
             <p>© 2026 Speech Reflex Game. Developed by Vy. All rights reserved.</p>
         </footer>
     </div>
@@ -1837,6 +1924,7 @@
         let isFirstAttempt = true;
         let studentName = "";
         let freeSessionLeaderboard = [];
+        let isQuickDemo = false;
         let leaderboardMode = 'free';
         let leaderboardLessonId = '';
         let currentSheetName = "";
@@ -1885,7 +1973,7 @@
 
             recognition.onstart = function () {
                 isListening = true;
-                trackAnalyticsEvent('start_practice', { method: 'microphone', mode: gameMode });
+                trackAnalyticsEvent('speech_input_start', { method: 'web_speech', mode: gameMode });
                 const speechModePicker = document.getElementById('speech-mode-select');
                 if (speechModePicker) speechModePicker.disabled = true;
                 const micBtn = document.getElementById('mic-btn');
@@ -2238,7 +2326,7 @@
                     throw new Error('Không thể bắt đầu ghi âm trên trình duyệt này.');
                 }
                 isListening = true;
-                trackAnalyticsEvent('start_practice', { method: 'microphone', mode: gameMode });
+                trackAnalyticsEvent('speech_input_start', { method: 'recording', mode: gameMode });
                 micBtn.disabled = false;
                 micBtn.classList.add('listening');
                 micBtn.innerHTML = '⏹️';
@@ -2407,6 +2495,8 @@
 
         function selectGameMode(mode) {
             gameMode = mode;
+            isQuickDemo = false;
+            trackAnalyticsEvent('select_game_mode', { mode });
             document.getElementById('game-config-bar').style.display = 'flex';
             document.getElementById('keyword-config-item').style.display = mode === 'free' ? 'none' : 'flex';
             if (mode === 'free') {
@@ -2414,6 +2504,54 @@
                 updateFreeWordCount();
             }
             switchScreen(mode === 'free' ? 'free-setup-screen' : 'setup-screen');
+        }
+
+        async function startQuickDemo() {
+            const demoByLanguage = {
+                en: { word: 'hello', context: 'Say “hello” into the microphone.' },
+                ja: { word: 'こんにちは', context: 'マイクに向かって「こんにちは」と言ってください。' },
+                zh: { word: '你好', context: '请对着麦克风说“你好”。' }
+            };
+            const demoQuestion = demoByLanguage[currentLang] || demoByLanguage.en;
+
+            gameMode = 'free';
+            isQuickDemo = true;
+            studentName = 'Khách trải nghiệm';
+            currentSheetName = 'QuickDemo';
+            rawVocabListFromSheets = [{
+                word: demoQuestion.word,
+                context: demoQuestion.context,
+                ipa: '',
+                type: '',
+                meaning: ''
+            }];
+            vocabList = [...rawVocabListFromSheets];
+            document.getElementById('game-config-bar').style.display = 'flex';
+            document.getElementById('keyword-config-item').style.display = 'none';
+            trackAnalyticsEvent('quick_demo_start', { language: currentLang });
+            showLoading('Đang mở bài thử nhanh...');
+            await prepareGameSession();
+        }
+
+        function returnToModeSelection() {
+            switchScreen('mode-screen');
+        }
+
+        function returnToLessonSetup() {
+            document.getElementById('game-config-bar').style.display = 'flex';
+            switchScreen(gameMode === 'free' ? 'free-setup-screen' : 'setup-screen');
+        }
+
+        async function replayCurrentLesson() {
+            if (!Array.isArray(vocabList) || vocabList.length === 0) {
+                returnToLessonSetup();
+                return;
+            }
+
+            if (timerInterval) clearInterval(timerInterval);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            showLoading('Đang chuẩn bị chơi lại bài này...');
+            await prepareGameSession();
         }
 
         function showLeaderboard(returnScreen = 'mode-screen', mode = gameMode === 'free' ? 'free' : 'guided') {
@@ -2801,6 +2939,9 @@
             const launcher = document.getElementById('feedback-launcher');
             const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
 
+            if (shouldOpen && panel.hidden) {
+                trackAnalyticsEvent('click_feedback');
+            }
             panel.hidden = !shouldOpen;
             panel.classList.toggle('open', shouldOpen);
             launcher.setAttribute('aria-expanded', String(shouldOpen));
@@ -2853,6 +2994,7 @@
             submitButton.disabled = true;
             submitButton.innerText = 'Đang gửi...';
             status.innerText = 'Đang gửi góp ý tới Google Sheets...';
+            trackAnalyticsEvent('feedback_submit_attempt', { category });
 
             try {
                 await fetch(WEB_APP_URL, {
@@ -2867,12 +3009,16 @@
                     })
                 });
 
+                // no-cors hides the Apps Script response, so this records the
+                // completed browser request, not confirmed storage in Sheets.
+                trackAnalyticsEvent('feedback_submit_request_sent', { category });
                 document.getElementById('feedback-form').reset();
                 updateFeedbackCount();
                 status.innerText = 'Đã gửi yêu cầu tới Apps Script. Cảm ơn bạn!';
                 status.style.color = 'var(--success)';
             } catch (error) {
                 console.error('Lỗi gửi góp ý:', error);
+                trackAnalyticsEvent('feedback_submit_request_error');
                 status.innerText = 'Chưa gửi được. Bạn thử lại khi kết nối mạng ổn định nhé.';
                 status.style.color = 'var(--error)';
             } finally {
@@ -2907,7 +3053,7 @@
             switchScreen('game-screen');
             startTimer(vocabList.length * 90);
             gameStartedAt = Date.now();
-            trackAnalyticsEvent('start_practice', { method: 'game_start', mode: gameMode });
+            trackAnalyticsEvent('start_practice', { method: 'game_start', mode: isQuickDemo ? 'quick_demo' : gameMode });
             loadQuestion();
         }
 
@@ -2934,6 +3080,7 @@
         }
 
         async function startGame() {
+            isQuickDemo = false;
             gameMode = 'guided';
             studentName = normalizeStudentId(document.getElementById('student-name').value);
             currentSheetName = document.getElementById('sheet-name').value.trim();
@@ -2981,6 +3128,7 @@
         }
 
         async function startFreeGame() {
+            isQuickDemo = false;
             const enteredName = document.getElementById('free-player-name').value.trim();
             if (!enteredName) {
                 alert('Vui lòng nhập tên hiển thị để tham gia bảng xếp hạng.');
@@ -3497,10 +3645,12 @@
             if (!completionEventSent) {
                 completionEventSent = true;
                 trackAnalyticsEvent('complete_game', {
-                    score,
-                    max_score: vocabList.length * 10,
-                    duration_seconds: elapsedSeconds,
-                    mode: gameMode
+                    ...(isQuickDemo ? {} : {
+                        score,
+                        max_score: vocabList.length * 10,
+                        duration_seconds: elapsedSeconds
+                    }),
+                    mode: isQuickDemo ? 'quick_demo' : gameMode
                 });
             }
             switchScreen('result-screen');
@@ -3513,7 +3663,7 @@
             document.getElementById('final-score').innerText = `${score} / ${maxScore}`;
             document.getElementById('result-rating').innerText = `Xếp loại: ${rating} · ${scorePercent}%`;
             document.getElementById('xp-result-card').classList.remove('visible');
-            document.getElementById('result-rank-button').hidden = false;
+            document.getElementById('result-rank-button').hidden = isQuickDemo;
 
             // Render bảng chi tiết
             const tbody = document.getElementById('detail-table-body');
@@ -3545,22 +3695,29 @@
             });
 
             if (gameMode === 'free') {
-                document.getElementById('result-student-name').innerText = `Người chơi: ${studentName} · Chế độ tự học`;
-                const freeResult = { name: studentName, score, total: maxScore, duration: elapsedSeconds, mode: 'free', sheetName: currentSheetName };
-                const previousIndex = freeSessionLeaderboard.findIndex(row =>
-                    row.name.toLowerCase() === studentName.toLowerCase() &&
-                    normalizeStudentId(row.sheetName) === normalizeStudentId(currentSheetName));
-                if (previousIndex < 0) {
-                    freeSessionLeaderboard.push(freeResult);
+                document.getElementById('result-student-name').innerText = isQuickDemo
+                    ? 'Bạn vừa hoàn thành bài thử nhanh'
+                    : `Người chơi: ${studentName} · Chế độ tự học`;
+                if (isQuickDemo) {
+                    document.getElementById('save-status').innerText = 'Bài thử nhanh không yêu cầu tên; điểm và câu trả lời không được lưu vào bảng hạng hay Google Sheets.';
+                    document.getElementById('save-status').style.color = '#6b7280';
                 } else {
-                    const previous = freeSessionLeaderboard[previousIndex];
-                    if (score > previous.score || (score === previous.score && elapsedSeconds < previous.duration)) {
-                        freeSessionLeaderboard[previousIndex] = freeResult;
+                    const freeResult = { name: studentName, score, total: maxScore, duration: elapsedSeconds, mode: 'free', sheetName: currentSheetName };
+                    const previousIndex = freeSessionLeaderboard.findIndex(row =>
+                        row.name.toLowerCase() === studentName.toLowerCase() &&
+                        normalizeStudentId(row.sheetName) === normalizeStudentId(currentSheetName));
+                    if (previousIndex < 0) {
+                        freeSessionLeaderboard.push(freeResult);
+                    } else {
+                        const previous = freeSessionLeaderboard[previousIndex];
+                        if (score > previous.score || (score === previous.score && elapsedSeconds < previous.duration)) {
+                            freeSessionLeaderboard[previousIndex] = freeResult;
+                        }
                     }
+                    freeSessionLeaderboard.sort((a, b) => b.score - a.score || a.duration - b.duration);
+                    document.getElementById('save-status').innerText = 'Kết quả chỉ được giữ tạm trong phiên này để tạo bảng xếp hạng tự học. Game không gửi tên, điểm hay thời gian lên Apps Script.';
+                    document.getElementById('save-status').style.color = '#6b7280';
                 }
-                freeSessionLeaderboard.sort((a, b) => b.score - a.score || a.duration - b.duration);
-                document.getElementById('save-status').innerText = 'Kết quả chỉ được giữ tạm trong phiên này để tạo bảng xếp hạng tự học. Game không gửi tên, điểm hay thời gian lên Apps Script.';
-                document.getElementById('save-status').style.color = '#6b7280';
             } else {
                 document.getElementById('result-student-name').innerText = `Học sinh: ${studentName}`;
                 document.getElementById('result-audio-heading').style.display = '';
