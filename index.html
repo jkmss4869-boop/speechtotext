@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mini Game: Luyện Phản Xạ Giọng Nói - Speech to Text</title>
-    <script src="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-F9NTCKZFKQ"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -1439,18 +1438,6 @@
         </div>
     </div>
 
-    <div id="vosk-consent-notice" class="transformer-consent-notice" role="alertdialog"
-        aria-modal="true" aria-labelledby="vosk-consent-title"
-        aria-describedby="vosk-consent-description" hidden>
-        <div class="transformer-consent-dialog">
-            <h2 id="vosk-consent-title">Tải mô hình Vosk tiếng Anh?</h2>
-            <p id="vosk-consent-description">Vosk cần Internet để tải mô hình tiếng Anh khoảng 40 MB trong lần đầu. Trình duyệt thường lưu mô hình để dùng lại; nếu bộ nhớ đệm bị xóa, có thể cần tải lại.</p>
-            <p>Giọng nói được nhận diện ngay trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi vẫn được lưu theo quy tắc hiện có của game.</p>
-            <button id="vosk-consent-accept" class="btn btn-primary" type="button">Tiếp tục tải mô hình</button>
-            <button id="vosk-consent-cancel" class="btn btn-secondary" type="button">Để sau</button>
-        </div>
-    </div>
-
 
     <div class="game-container">
         <div id="game-config-bar" class="game-config-bar" style="
@@ -1712,7 +1699,6 @@
                     <label for="speech-mode-select">Nhận diện:</label>
                     <select id="speech-mode-select" class="form-control" aria-label="Chọn chế độ nhận diện giọng nói">
                         <option value="webspeech">Web Speech · nhẹ</option>
-                        <option value="vosk">Vosk · nhận diện trực tiếp (tiếng Anh)</option>
                         <option value="transformer">Transformer · trên thiết bị</option>
                     </select>
                 </div>
@@ -1790,7 +1776,7 @@
         <footer class="site-footer">
             <details class="privacy-note">
                 <summary>🛡️ Lưu ý về quyền riêng tư</summary>
-                <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Với Web Speech, tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Vosk cần tải mô hình tiếng Anh khoảng 40 MB trong lần đầu; Transformer cần tải thư viện và khoảng 40 MB dữ liệu mô hình đa ngôn ngữ. Hai mô hình thường được trình duyệt lưu để dùng lại, nhưng có thể phải tải lại nếu cache bị xóa. Vosk và Transformer nhận diện âm thanh trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi được giữ tạm để nghe lại trong phiên tự học; ở chế độ học với giáo viên, bản ghi của học viên nội bộ có mã xác thực được lưu cùng kết quả theo quy trình hiện có.</p>
+                <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Với Web Speech, tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Với Transformer, game tải thư viện và khoảng 40 MB dữ liệu mô hình đa ngôn ngữ vào bộ nhớ đệm của trình duyệt; cần Internet khi tải, và có thể phải tải lại nếu cache bị xóa. Âm thanh của chế độ Transformer được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi được giữ tạm để nghe lại trong phiên tự học; ở chế độ học với giáo viên, bản ghi của học viên nội bộ có mã xác thực được lưu cùng kết quả theo quy trình hiện có.</p>
             </details>
             <div class="custom-game-footer">
                 <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'footer' })">
@@ -1841,7 +1827,6 @@
             <ul>
                 <li>Nhận diện giọng nói có thể sai tùy cách phát âm, thiết bị và môi trường; kết quả chỉ để luyện tập.</li>
                 <li>Tính năng nhận diện giọng nói dùng SpeechRecognition thuộc Web Speech API của trình duyệt. Tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Bạn có thể gõ đáp án thay cho mic.</li>
-                <li>Vosk nhận diện tiếng Anh trực tiếp trên thiết bị. Lần đầu dùng cần Internet để tải mô hình khoảng 40 MB; khi Vosk không nhận được đáp án phù hợp, game sẽ thử lại bản ghi bằng Transformer.</li>
                 <li>Chế độ Transformer tải khoảng 40 MB dữ liệu mô hình (chưa gồm thư viện chạy) vào bộ nhớ đệm của trình duyệt. Trình duyệt thường giữ lại để dùng lần sau, nhưng có thể cần tải lại nếu cache bị xóa. Âm thanh được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện; bản ghi vẫn được lưu theo quy tắc hiện có của game.</li>
                 <li>Góp ý được lưu vào Google Sheets. Không gửi tên, email hoặc thông tin riêng tư trong nội dung góp ý.</li>
             </ul>
@@ -1969,19 +1954,6 @@
         let transformerTranscriberPromise = null;
         let transformerConsentPromise = null;
         let isProcessingLocalSpeech = false;
-        let voskConsentPromise = null;
-        const VOSK_MODEL_URL = 'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz';
-        let voskModelPromise = null;
-        let voskModel = null;
-        let voskRecognizer = null;
-        let voskAudioContext = null;
-        let voskAudioSource = null;
-        let voskAudioProcessor = null;
-        let voskSilentGain = null;
-        let voskLastTranscript = '';
-        let voskResultTimer = null;
-        let isHandlingVoskResult = false;
-        let isLoadingVosk = false;
 
         // ==========================================
         // 2. KHỞI TẠO WEB SPEECH API & MEDIA RECORDER
@@ -2022,23 +1994,27 @@
                 const errDetail = event.message ? ` (${event.message})` : "";
 
                 if (errCode === 'no-speech') {
-                    setSpeechMode(getPreferredFallbackSpeechMode());
-                    micStatus.innerText = `Web Speech không nghe được tiếng nói. Đã chuyển sang ${getSpeechModeLabel(getPreferredFallbackSpeechMode())}; nhấn mic để nói lại.`;
+                    micStatus.innerText = "Không nghe thấy giọng nói, bạn thử bấm nói lại nhé. [Lỗi: no-speech]";
                 } else if (errCode === 'not-allowed') {
                     micStatus.innerText = "Chưa cấp quyền sử dụng Micro hoặc quyền bị từ chối. Vui lòng kiểm tra cài đặt Micro trên Safari/Chrome. [Lỗi: not-allowed]";
                 } else if (errCode === 'network') {
-                    setSpeechMode(getPreferredFallbackSpeechMode());
-                    micStatus.innerText = `Web Speech mất kết nối. Đã chuyển sang ${getSpeechModeLabel(getPreferredFallbackSpeechMode())}; nhấn mic để thử lại.`;
+                    const speechModePicker = document.getElementById('speech-mode-select');
+                    if (speechModePicker) {
+                        speechModePicker.value = 'transformer';
+                        try { localStorage.setItem('speechRecognitionMode', 'transformer'); } catch (error) { }
+                    }
+                    micStatus.innerText = "Web Speech mất kết nối. Đã chuyển sang Transformer; nhấn mic để ghi lại rồi nhận diện.";
                 } else if (errCode === 'audio-capture') {
                     micStatus.innerText = "Không tìm thấy hoặc không khởi động được Micro trên thiết bị. [Lỗi: audio-capture]";
-                } else if (errCode === 'service-not-allowed') {
-                    setSpeechMode(getPreferredFallbackSpeechMode());
-                    micStatus.innerText = `Web Speech không hoạt động. Đã chuyển sang ${getSpeechModeLabel(getPreferredFallbackSpeechMode())}; nhấn mic để thử lại.`;
-                } else if (errCode === 'aborted') {
-                    micStatus.innerText = "Web Speech đã dừng. Nhấn mic để nói lại hoặc chọn Vosk/Transformer.";
+                } else if (errCode === 'aborted' || errCode === 'service-not-allowed') {
+                    const speechModePicker = document.getElementById('speech-mode-select');
+                    if (speechModePicker) {
+                        speechModePicker.value = 'transformer';
+                        try { localStorage.setItem('speechRecognitionMode', 'transformer'); } catch (error) { }
+                    }
+                    micStatus.innerText = "Web Speech không hoạt động. Đã chuyển sang Transformer; nhấn mic để ghi lại rồi nhận diện.";
                 } else {
-                    setSpeechMode(getPreferredFallbackSpeechMode());
-                    micStatus.innerText = `Lỗi nhận diện [${errCode}${errDetail}]. Đã chuyển sang ${getSpeechModeLabel(getPreferredFallbackSpeechMode())}; nhấn mic để thử lại.`;
+                    micStatus.innerText = `Lỗi nhận diện: [${errCode}${errDetail}]. Thử Transformer hoặc gõ đáp án.`;
                 }
                 stopMediaRecorder();
                 resetMicUI();
@@ -2159,20 +2135,6 @@
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
-        function getPreferredFallbackSpeechMode() {
-            return currentLang === 'en' ? 'vosk' : 'transformer';
-        }
-
-        function getSpeechModeLabel(mode) {
-            return mode === 'vosk' ? 'Vosk' : 'Transformer';
-        }
-
-        function setSpeechMode(mode) {
-            const picker = document.getElementById('speech-mode-select');
-            if (picker) picker.value = mode;
-            try { localStorage.setItem('speechRecognitionMode', mode); } catch (error) { }
-        }
-
         function initializeSpeechModePicker() {
             const picker = document.getElementById('speech-mode-select');
             if (!picker) return;
@@ -2180,21 +2142,16 @@
             const supportsWebSpeech = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
             const webSpeechOption = picker.querySelector('option[value="webspeech"]');
             if (webSpeechOption) webSpeechOption.disabled = !supportsWebSpeech;
-            const voskOption = picker.querySelector('option[value="vosk"]');
-            if (voskOption) voskOption.disabled = currentLang !== 'en';
 
-            let savedMode = supportsWebSpeech ? 'webspeech' : getPreferredFallbackSpeechMode();
+            let savedMode = 'webspeech';
             try {
                 savedMode = localStorage.getItem('speechRecognitionMode') || savedMode;
             } catch (error) {
                 console.warn('Không đọc được chế độ nhận diện đã lưu:', error);
             }
-            if (!supportsWebSpeech && savedMode === 'transformer') {
-                savedMode = getPreferredFallbackSpeechMode();
-            }
             picker.value = savedMode;
-            if (picker.value !== savedMode || (!supportsWebSpeech && savedMode === 'webspeech') || (currentLang !== 'en' && savedMode === 'vosk')) {
-                picker.value = getPreferredFallbackSpeechMode();
+            if (picker.value !== savedMode || (!supportsWebSpeech && savedMode === 'webspeech')) {
+                picker.value = 'transformer';
             }
 
             if (!picker.dataset.bound) {
@@ -2207,9 +2164,7 @@
                     const status = document.getElementById('mic-status');
                     status.innerText = picker.value === 'transformer'
                         ? 'Transformer sẽ ghi âm trước, rồi nhận diện sau khi bạn dừng.'
-                        : (picker.value === 'vosk'
-                            ? 'Vosk nhận diện tiếng Anh trực tiếp; nếu lỗi hoặc không khớp, ứng dụng sẽ thử Transformer.'
-                            : 'Web Speech · nhẹ, dùng nhận diện của trình duyệt.');
+                        : 'Web Speech · nhẹ, dùng nhận diện của trình duyệt.';
                     status.style.color = '#6b7280';
                 });
                 picker.dataset.bound = 'true';
@@ -2218,250 +2173,6 @@
 
         function getSelectedSpeechMode() {
             return document.getElementById('speech-mode-select')?.value || 'webspeech';
-        }
-
-        function buildVoskGrammar() {
-            const phrases = new Set();
-            const item = (vocabList || [])[currentIndex] || {};
-            const candidates = gameMode === 'free'
-                ? [item.word]
-                : (isKeywordOnlyMode ? [item.word, item.ipa, item.context] : [item.context || item.word]);
-            candidates.forEach((value) => {
-                const phrase = String(value || '').trim().toLowerCase();
-                if (phrase) phrases.add(phrase);
-            });
-            return [...phrases, '[unk]'];
-        }
-
-        async function loadVoskModel() {
-            if (!voskModelPromise) {
-                voskModelPromise = (async () => {
-                    if (!window.Vosk || typeof window.Vosk.createModel !== 'function') {
-                        throw new Error('Không tải được thư viện Vosk.');
-                    }
-                    voskModel = await window.Vosk.createModel(VOSK_MODEL_URL);
-                    return voskModel;
-                })().catch((error) => {
-                    voskModelPromise = null;
-                    voskModel = null;
-                    throw error;
-                });
-            }
-            return voskModelPromise;
-        }
-
-        function requestVoskDownloadConsent() {
-            try {
-                if (localStorage.getItem('voskModelDownloadApproved') === 'true') return Promise.resolve(true);
-            } catch (error) {
-                console.warn('Không đọc được xác nhận tải Vosk:', error);
-            }
-            if (voskConsentPromise) return voskConsentPromise;
-            const notice = document.getElementById('vosk-consent-notice');
-            const acceptButton = document.getElementById('vosk-consent-accept');
-            const cancelButton = document.getElementById('vosk-consent-cancel');
-            voskConsentPromise = new Promise((resolve) => {
-                const finish = (accepted) => {
-                    notice.hidden = true;
-                    acceptButton.removeEventListener('click', accept);
-                    cancelButton.removeEventListener('click', cancel);
-                    if (accepted) {
-                        try { localStorage.setItem('voskModelDownloadApproved', 'true'); }
-                        catch (error) { console.warn('Không lưu được xác nhận tải Vosk:', error); }
-                    }
-                    voskConsentPromise = null;
-                    resolve(accepted);
-                };
-                const accept = () => finish(true);
-                const cancel = () => finish(false);
-                acceptButton.addEventListener('click', accept);
-                cancelButton.addEventListener('click', cancel);
-                notice.hidden = false;
-                acceptButton.focus();
-            });
-            return voskConsentPromise;
-        }
-
-        function cleanupVoskAudio() {
-            if (voskAudioProcessor) {
-                voskAudioProcessor.onaudioprocess = null;
-                try { voskAudioProcessor.disconnect(); } catch (error) { }
-                voskAudioProcessor = null;
-            }
-            [voskAudioSource, voskSilentGain].forEach((node) => {
-                if (node) try { node.disconnect(); } catch (error) { }
-            });
-            voskAudioSource = null;
-            voskSilentGain = null;
-            if (voskRecognizer) {
-                try { voskRecognizer.remove(); } catch (error) { }
-                voskRecognizer = null;
-            }
-            if (voskAudioContext && voskAudioContext.state !== 'closed') {
-                voskAudioContext.close().catch(() => { });
-            }
-            voskAudioContext = null;
-        }
-
-        async function finishVoskSession(transcript, useTransformerIfUnmatched = true) {
-            if (isHandlingVoskResult) return;
-            isHandlingVoskResult = true;
-            if (voskResultTimer) clearTimeout(voskResultTimer);
-            voskResultTimer = null;
-            isListening = false;
-            isProcessingLocalSpeech = true;
-            const micBtn = document.getElementById('mic-btn');
-            const micStatus = document.getElementById('mic-status');
-            if (micBtn) {
-                micBtn.disabled = true;
-                micBtn.innerHTML = '⏳';
-            }
-            cleanupVoskAudio();
-            try {
-                const recording = await stopMediaRecorder();
-                if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-                const finalText = String(transcript || '').trim();
-                if (finalText && isAnswerCorrect(finalText)) {
-                    document.getElementById('manual-input').value = finalText;
-                    micStatus.innerText = `Vosk nghe thấy: "${finalText}"`;
-                    await checkAnswer(finalText, 'speech');
-                    isProcessingLocalSpeech = false;
-                    resetMicUI();
-                } else if (useTransformerIfUnmatched && recording && recording.blobUrl) {
-                    micStatus.style.color = '#6b7280';
-                    micStatus.innerText = finalText
-                        ? `Vosk nghe thành "${finalText}"; đang thử lại bằng Transformer…`
-                        : 'Vosk chưa có kết quả; đang thử lại bằng Transformer…';
-                    await transcribeLocalRecording(recording);
-                } else {
-                    isProcessingLocalSpeech = false;
-                    micStatus.style.color = 'var(--error)';
-                    micStatus.innerText = finalText
-                        ? `Vosk nghe thấy: "${finalText}" nhưng chưa khớp đáp án.`
-                        : 'Vosk chưa nhận diện được. Hãy thử lại hoặc chọn Transformer.';
-                    resetMicUI();
-                }
-            } catch (error) {
-                isProcessingLocalSpeech = false;
-                micStatus.style.color = 'var(--error)';
-                micStatus.innerText = `Vosk gặp lỗi: ${error.message || error}. Hãy chọn Transformer hoặc thử lại.`;
-                resetMicUI();
-            } finally {
-                isHandlingVoskResult = false;
-                if (micBtn) micBtn.disabled = false;
-            }
-        }
-
-        async function toggleVoskRecognition() {
-            const micBtn = document.getElementById('mic-btn');
-            const micStatus = document.getElementById('mic-status');
-            if (isLoadingVosk) return;
-            if (isProcessingLocalSpeech) return;
-            if (isListening) {
-                const transcript = voskLastTranscript;
-                await finishVoskSession(transcript, true);
-                return;
-            }
-
-            document.getElementById('manual-input').value = '';
-            document.getElementById('feedback-area').className = 'feedback';
-            resetPlaybackUI();
-            voskLastTranscript = '';
-            isHandlingVoskResult = false;
-            isLoadingVosk = true;
-            micBtn.disabled = true;
-            try {
-                if (currentLang !== 'en') throw new Error('Vosk hiện chỉ dùng cho tiếng Anh.');
-                micStatus.style.color = '#6b7280';
-                micStatus.innerText = 'Đang nạp Vosk lần đầu…';
-                const approved = await requestVoskDownloadConsent();
-                if (!approved) {
-                    const error = new Error('Chưa cho phép tải mô hình Vosk.');
-                    error.name = 'ConsentDeniedError';
-                    throw error;
-                }
-                if (!mediaStream || !mediaStream.active) {
-                    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                }
-                voskAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-                await voskAudioContext.resume();
-                const model = await loadVoskModel();
-                await startMediaRecorder();
-                if (!mediaRecorder || mediaRecorder.state !== 'recording' || !mediaStream || !mediaStream.active) {
-                    throw new Error('Không thể mở micro để chạy Vosk.');
-                }
-                voskRecognizer = new model.KaldiRecognizer(voskAudioContext.sampleRate, JSON.stringify(buildVoskGrammar()));
-                voskRecognizer.on('partialresult', (message) => {
-                    if (!isListening || isHandlingVoskResult) return;
-                    const partial = String(message.result?.partial || '').trim();
-                    if (partial) micStatus.innerText = `Đang nghe: "${partial}"`;
-                });
-                voskRecognizer.on('result', (message) => {
-                    if (!isListening || isHandlingVoskResult) return;
-                    const transcript = String(message.result?.text || '').trim();
-                    if (transcript) {
-                        voskLastTranscript = [voskLastTranscript, transcript].filter(Boolean).join(' ').trim();
-                        document.getElementById('manual-input').value = voskLastTranscript;
-                        micStatus.innerText = `Vosk nghe thấy: "${voskLastTranscript}"`;
-                        if (voskResultTimer) clearTimeout(voskResultTimer);
-                        voskResultTimer = setTimeout(() => finishVoskSession(voskLastTranscript, true), 1100);
-                    }
-                });
-
-                voskAudioSource = voskAudioContext.createMediaStreamSource(mediaStream);
-                voskAudioProcessor = voskAudioContext.createScriptProcessor(4096, 1, 1);
-                voskSilentGain = voskAudioContext.createGain();
-                voskSilentGain.gain.value = 0;
-                voskAudioProcessor.onaudioprocess = (event) => {
-                    if (isListening && !isHandlingVoskResult && voskRecognizer) {
-                        try { voskRecognizer.acceptWaveform(event.inputBuffer); }
-                        catch (error) {
-                            console.error('Lỗi xử lý âm thanh Vosk:', error);
-                            finishVoskSession('', true);
-                        }
-                    }
-                };
-                voskAudioSource.connect(voskAudioProcessor);
-                voskAudioProcessor.connect(voskSilentGain);
-                voskSilentGain.connect(voskAudioContext.destination);
-                isListening = true;
-                isLoadingVosk = false;
-                trackAnalyticsEvent('speech_input_start', { method: 'vosk', mode: gameMode });
-                micBtn.disabled = false;
-                micBtn.classList.add('listening');
-                micBtn.innerHTML = '⏹️';
-                document.getElementById('speech-mode-select').disabled = true;
-                micStatus.innerText = 'Vosk đang nghe trực tiếp. Nhấn mic để dừng.';
-            } catch (error) {
-                console.error('Không thể khởi động Vosk:', error);
-                cleanupVoskAudio();
-                const fallbackRecording = mediaRecorder && mediaRecorder.state === 'recording'
-                    ? await stopMediaRecorder()
-                    : null;
-                if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-                isListening = false;
-                isLoadingVosk = false;
-                if (error.name === 'ConsentDeniedError') {
-                    isProcessingLocalSpeech = false;
-                    micStatus.style.color = '#6b7280';
-                    micStatus.innerText = 'Chưa tải Vosk. Bạn có thể chọn Transformer hoặc thử lại khi sẵn sàng.';
-                    if (micBtn) micBtn.disabled = false;
-                    resetMicUI();
-                    return;
-                }
-                isProcessingLocalSpeech = Boolean(fallbackRecording && fallbackRecording.blobUrl);
-                setSpeechMode('transformer');
-                micStatus.style.color = '#6b7280';
-                micStatus.innerText = 'Vosk không khởi động được. Đang chuyển sang Transformer…';
-                if (micBtn) micBtn.disabled = false;
-                if (fallbackRecording && fallbackRecording.blobUrl) {
-                    await transcribeLocalRecording(fallbackRecording);
-                } else {
-                    await toggleLocalTransformer();
-                }
-            }
         }
 
         async function loadTransformerTranscriber() {
@@ -2634,10 +2345,6 @@
         }
 
         async function toggleSpeechRecognition() {
-            if (getSelectedSpeechMode() === 'vosk') {
-                await toggleVoskRecognition();
-                return;
-            }
             if (getSelectedSpeechMode() === 'transformer') {
                 await toggleLocalTransformer();
                 return;
@@ -2647,8 +2354,7 @@
             if (!recognition) {
                 const micStatus = document.getElementById('mic-status');
                 micStatus.style.color = 'var(--error)';
-                setSpeechMode(getPreferredFallbackSpeechMode());
-                micStatus.innerText = `Trình duyệt không hỗ trợ Web Speech. Đã chuyển sang ${getSpeechModeLabel(getPreferredFallbackSpeechMode())}; nhấn mic để tiếp tục.`;
+                micStatus.innerText = 'Trình duyệt không hỗ trợ Web Speech. Hãy chọn Transformer để tiếp tục.';
                 return;
             }
 
@@ -2945,8 +2651,6 @@
         function shouldRecordAudioLocally() {
             // Transformer cần bản ghi hoàn chỉnh; mô hình chỉ chạy sau khi dừng mic.
             if (getSelectedSpeechMode() === 'transformer') return true;
-            // Vosk nhận dạng trực tiếp và dùng cùng luồng thu âm để dự phòng Transformer.
-            if (getSelectedSpeechMode() === 'vosk') return true;
 
             // Mobile browsers may let MediaRecorder take the mic away from
             // Web Speech Recognition. Keep recognition as the only mic client there.
@@ -3333,8 +3037,9 @@
             initializeSpeechModePicker();
             initSpeechRecognition();
 
-            // Chỉ mở sẵn mic cho chế độ ghi cục bộ; Transformer và Vosk tự mở mic sau khi người học bấm nút.
-            if (shouldRecordAudioLocally() && !['transformer', 'vosk'].includes(getSelectedSpeechMode())) {
+            // Chỉ mở luồng mic riêng khi MediaRecorder sẽ dùng nó.
+            // Transformer nhả mic sau khi thu xong rồi mới bắt đầu nhận diện.
+            if (shouldRecordAudioLocally() && getSelectedSpeechMode() !== 'transformer') {
                 try {
                     if (!mediaStream || !mediaStream.active) {
                         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -3794,21 +3499,6 @@
             }
 
             return normalized.join('').replace(/[^a-z0-9]/g, '');
-        }
-
-        function isAnswerCorrect(userAnswer) {
-            const currentVocab = vocabList[currentIndex];
-            const cleanUserAnswer = normalizeAnswerForComparison(userAnswer);
-            if (!cleanUserAnswer) return false;
-            const targetWord = normalizeAnswerForComparison(currentVocab.word);
-            const targetIpa = normalizeAnswerForComparison(currentVocab.ipa);
-            const targetContext = normalizeAnswerForComparison(currentVocab.context);
-            if (gameMode === 'free') return cleanUserAnswer === targetWord;
-            if (isKeywordOnlyMode) {
-                return cleanUserAnswer === targetWord || cleanUserAnswer === targetIpa ||
-                    (targetWord !== '' && cleanUserAnswer.includes(targetWord)) || cleanUserAnswer === targetContext;
-            }
-            return targetContext !== '' ? cleanUserAnswer === targetContext : cleanUserAnswer === targetWord;
         }
 
         async function checkAnswer(userAnswer, inputType = 'manual') {
@@ -4322,12 +4012,6 @@
         function changeLanguage(langCode) {
             currentLang = langCode;
             const config = LANG_CONFIG[langCode];
-            const voskOption = document.querySelector('#speech-mode-select option[value="vosk"]');
-            if (voskOption) voskOption.disabled = langCode !== 'en';
-            if (langCode !== 'en' && getSelectedSpeechMode() === 'vosk') {
-                setSpeechMode('transformer');
-                document.getElementById('mic-status').innerText = 'Vosk chỉ hỗ trợ tiếng Anh. Đã chuyển sang Transformer.';
-            }
 
             // 1. Tự động đổi Font chữ cho phù hợp với ngôn ngữ (Kanji/Hanzi bo tròn đẹp mắt)
             document.body.style.fontFamily = config.font;
