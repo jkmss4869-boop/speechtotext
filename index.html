@@ -1728,13 +1728,27 @@
             </button>
         </div>
 
+        <div id="batch-break-screen" class="screen">
+            <div class="result-box">
+                <h2 class="title">🌟 Tạm nghỉ một chút nhé!</h2>
+                <p class="subtitle" id="batch-progress-message">Bạn đã hoàn thành 5 câu.</p>
+                <div class="total-score" id="batch-current-score">0</div>
+                <p style="font-weight: 600; color: #6b7280; margin-bottom: 20px;">Điểm hiện tại</p>
+                <div class="result-actions">
+                    <button id="continue-batch-button" class="btn btn-primary" onclick="continueGameBatch()">Tiếp tục thêm 5 câu ➔</button>
+                    <button class="btn btn-secondary" onclick="stopGameAtBatch()">Dừng lại và ghi điểm</button>
+                </div>
+            </div>
+        </div>
+
         <div id="result-screen" class="screen">
             <div class="result-box">
                 <h2 class="title">🎉 Hoàn Thành Bài Tập!</h2>
                 <p class="subtitle" id="result-student-name">Học sinh: Nguyễn Văn A</p>
+                <p class="subtitle" id="result-question-count"></p>
 
                 <div class="total-score" id="final-score">80</div>
-                <p style="font-weight: 600; color: #6b7280;">Tổng điểm phản xạ của bạn</p>
+                <p style="font-weight: 600; color: #6b7280;">Điểm của lượt chơi</p>
                 <div id="result-rating" class="performance-rating"></div>
                 <section id="xp-result-card" class="xp-result-card" aria-live="polite"></section>
 
@@ -1914,10 +1928,14 @@
         let currentQuestionWrongAttempts = []; // Lưu các lần trả lời sai bằng mic hoặc bàn phím
         let timerInterval = null; // Biến lưu bộ đếm thời gian
         let timeRemaining = 0;    // Số giây còn lại
+        let pausedDurationMs = 0;
+        let timerPausedAt = 0;
         let gameStartedAt = 0;
         let elapsedSeconds = 0;
+        let completedQuestionCount = 0;
         let completionEventSent = false;
         let vocabList = [];
+        const QUESTIONS_PER_ROUND = 5;
         let currentIndex = 0;
         let score = 0;
         let detailedAnswers = [];
@@ -3032,6 +3050,9 @@
             currentIndex = 0;
             score = 0;
             elapsedSeconds = 0;
+            completedQuestionCount = 0;
+            pausedDurationMs = 0;
+            timerPausedAt = 0;
             completionEventSent = false;
             detailedAnswers = [];
             initializeSpeechModePicker();
@@ -3254,6 +3275,7 @@
                 : "Gõ từ vào đây và nhấn Enter...";
             document.getElementById('feedback-area').className = 'feedback';
             document.getElementById('next-btn').style.display = 'none';
+            document.querySelector('#next-btn span').textContent = 'Câu tiếp theo';
             resetPlaybackUI();
 
             const blindToggle = document.getElementById('blind-mode-toggle');
@@ -3608,6 +3630,12 @@
                 currentQuestionWrongAttempts = [];
 
                 const nextBtn = document.getElementById('next-btn');
+                const questionsCompleted = currentIndex + 1;
+                const isLastQuestion = questionsCompleted >= vocabList.length;
+                const isBatchEnd = questionsCompleted % QUESTIONS_PER_ROUND === 0;
+                nextBtn.querySelector('span').textContent = isLastQuestion
+                    ? 'Xem điểm'
+                    : (isBatchEnd ? `Xong ${QUESTIONS_PER_ROUND} câu` : 'Câu tiếp theo');
                 nextBtn.style.display = 'flex';
                 nextBtn.focus();
 
@@ -3633,7 +3661,43 @@
 
         function nextQuestion() {
             currentIndex++;
+            if (currentIndex < vocabList.length && currentIndex % QUESTIONS_PER_ROUND === 0) {
+                showBatchCheckpoint();
+                return;
+            }
             loadQuestion();
+        }
+
+        function pauseGameTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (!timerPausedAt) timerPausedAt = Date.now();
+        }
+
+        function showBatchCheckpoint() {
+            pauseGameTimer();
+            const nextBatchCount = Math.min(QUESTIONS_PER_ROUND, vocabList.length - currentIndex);
+            document.getElementById('batch-progress-message').innerText =
+                `Bạn đã hoàn thành ${currentIndex}/${vocabList.length} câu.`;
+            document.getElementById('batch-current-score').innerText = score;
+            document.getElementById('continue-batch-button').innerText = `Tiếp tục thêm ${nextBatchCount} câu ➔`;
+            switchScreen('batch-break-screen');
+        }
+
+        function continueGameBatch() {
+            if (timerPausedAt) {
+                pausedDurationMs += Date.now() - timerPausedAt;
+                timerPausedAt = 0;
+            }
+            startTimer(timeRemaining);
+            switchScreen('game-screen');
+            loadQuestion();
+        }
+
+        function stopGameAtBatch() {
+            endGame();
         }
 
         // ==========================================
@@ -3641,27 +3705,38 @@
         // ==========================================
         async function endGame() {
             if (timerInterval) clearInterval(timerInterval);
-            elapsedSeconds = Math.max(1, Math.floor((Date.now() - gameStartedAt) / 1000));
+            timerInterval = null;
+            if (timerPausedAt) {
+                pausedDurationMs += Date.now() - timerPausedAt;
+                timerPausedAt = 0;
+            }
+            completedQuestionCount = Math.min(Math.max(currentIndex, detailedAnswers.length), vocabList.length);
+            elapsedSeconds = Math.max(1, Math.floor((Date.now() - gameStartedAt - pausedDurationMs) / 1000));
+            const maxScore = completedQuestionCount * 10;
             if (!completionEventSent) {
                 completionEventSent = true;
                 trackAnalyticsEvent('complete_game', {
                     ...(isQuickDemo ? {} : {
                         score,
-                        max_score: vocabList.length * 10,
+                        max_score: maxScore,
                         duration_seconds: elapsedSeconds
                     }),
                     mode: isQuickDemo ? 'quick_demo' : gameMode
                 });
             }
             switchScreen('result-screen');
-            const maxScore = vocabList.length * 10;
             const scorePercent = maxScore ? Math.round(score / maxScore * 100) : 0;
+            document.querySelector('#result-screen h2.title').textContent = completedQuestionCount < vocabList.length
+                ? '📊 Kết quả lượt chơi'
+                : '🎉 Hoàn Thành Bài Tập!';
             const rating = scorePercent >= 90 ? 'Xuất sắc'
                 : scorePercent >= 80 ? 'Tốt'
                     : scorePercent >= 65 ? 'Khá'
                         : scorePercent >= 50 ? 'Đạt' : 'Cần cố gắng';
-            document.getElementById('final-score').innerText = `${score} / ${maxScore}`;
-            document.getElementById('result-rating').innerText = `Xếp loại: ${rating} · ${scorePercent}%`;
+            document.getElementById('final-score').innerText = maxScore ? `${score} / ${maxScore}` : `${score}`;
+            document.getElementById('result-rating').innerText = maxScore ? `Xếp loại: ${rating} · ${scorePercent}%` : 'Chưa hoàn thành câu nào';
+            document.getElementById('result-question-count').innerText =
+                `Đã hoàn thành ${completedQuestionCount}/${vocabList.length} câu`;
             document.getElementById('xp-result-card').classList.remove('visible');
             document.getElementById('result-rank-button').hidden = isQuickDemo;
 
@@ -3775,12 +3850,12 @@
                 lessonFingerprint: createLessonFingerprint(vocabList),
                 name: studentName,
                 score: score,
-                total: vocabList.length * 10,
+                total: completedQuestionCount * 10,
                 gameType: "Speech Reflex",
                 mode: gameMode,
                 duration: elapsedSeconds,
-                vocabularyCount: vocabList.length,
-                firstTryPerfect: score === vocabList.length * 10 && detailedAnswers.length === vocabList.length && detailedAnswers.every(item => item.wrongAttempts === 'Không có')
+                vocabularyCount: completedQuestionCount,
+                firstTryPerfect: score === completedQuestionCount * 10 && detailedAnswers.length === completedQuestionCount && detailedAnswers.every(item => item.wrongAttempts === 'Không có')
             };
 
             const payloadDetail = {
