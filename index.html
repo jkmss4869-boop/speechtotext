@@ -548,6 +548,13 @@
             text-align: center;
         }
 
+        .custom-game-contact-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
         .quick-demo-button {
             max-width: 380px;
             margin: 18px auto 0;
@@ -557,6 +564,11 @@
             margin: 7px 0 0;
             color: #6b7280;
             font-size: 0.88rem;
+            text-align: center;
+        }
+
+        .quick-demo-video {
+            margin: 12px 0 0;
             text-align: center;
         }
 
@@ -1539,6 +1551,11 @@
                 ⚡ Thử nhanh 1 câu
             </button>
             <p class="quick-demo-note">Không cần nhập tên · Không lưu điểm hay câu trả lời</p>
+            <div class="quick-demo-video">
+                <a class="custom-game-cta" href="https://youtu.be/qFeu19iILfo" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_video_demo', { placement: 'home' })">
+                    <span aria-hidden="true">▶️</span> Xem video demo kết nối Google Sheets
+                </a>
+            </div>
         </div>
 
         <div id="setup-screen" class="screen">
@@ -1768,12 +1785,14 @@
                     </table>
                 </div>
 
-                <p class="custom-game-prompt">
+                <div class="custom-game-prompt">
                     <span>Thầy cô muốn làm bản game riêng kết nối Google Sheets để quản lý tiến độ lớp?</span>
-                    <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'result' })">
-                        <span aria-hidden="true">🛠️</span> Đặt làm game riêng
-                    </a>
-                </p>
+                    <div class="custom-game-contact-actions">
+                        <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'result' })">
+                            <span aria-hidden="true">🛠️</span> Đặt làm game riêng
+                        </a>
+                    </div>
+                </div>
 
                 <div id="save-status" style="margin-bottom: 15px; font-weight: 600;"></div>
 
@@ -1793,9 +1812,11 @@
                 <p>Chế độ tự học chỉ giữ tạm tên hiển thị, điểm và thời gian trong bộ nhớ phiên trình duyệt để tạo bảng xếp hạng; dữ liệu không được gửi lên Google Sheets và sẽ mất khi tải lại trang. Với Web Speech, tùy trình duyệt, âm thanh có thể được gửi tới dịch vụ nhận diện trực tuyến. Với Transformer, game tải thư viện và khoảng 40 MB dữ liệu mô hình đa ngôn ngữ vào bộ nhớ đệm của trình duyệt; cần Internet khi tải, và có thể phải tải lại nếu cache bị xóa. Âm thanh của chế độ Transformer được nhận diện trên thiết bị, không gửi tới máy chủ nhận diện. Bản ghi được giữ tạm để nghe lại trong phiên tự học; ở chế độ học với giáo viên, bản ghi của học viên nội bộ có mã xác thực được lưu cùng kết quả theo quy trình hiện có.</p>
             </details>
             <div class="custom-game-footer">
-                <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'footer' })">
-                    <span aria-hidden="true">🛠️</span> Đặt làm game riêng
-                </a>
+                <div class="custom-game-contact-actions">
+                    <a class="custom-game-cta" href="https://www.facebook.com/nguyenthucphangivy/" target="_blank" rel="noopener noreferrer" onclick="trackAnalyticsEvent('click_custom_game_request', { placement: 'footer' })">
+                        <span aria-hidden="true">🛠️</span> Đặt làm game riêng
+                    </a>
+                </div>
             </div>
             <p>© 2026 Speech Reflex Game. Developed by Vy. All rights reserved.</p>
         </footer>
